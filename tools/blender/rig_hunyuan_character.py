@@ -158,11 +158,42 @@ _rad = sorted(_ds)[len(_ds) // 2] if _ds else 0.045
 print('ARMJSON', _json.dumps({'shoulder': [round(c, 3) for c in _h], 'upper': round((Vector(_e) - _S).length, 3),
       'fore': round((Vector(_w) - Vector(_e)).length, 3), 'radius': round(_rad, 3)}))
 if MODE == 'pose':
-    # keep the model's own arm pose (re-posing tears the sleeves); describe the left arm for the IV props
-    _dir = (Vector(_w) - _S).normalized()
-    print('ARMJSON3', _json.dumps({'shoulder': [round(c, 3) for c in _h], 'dir': [round(c, 4) for c in _dir],
-          'upper': round((Vector(_e) - _S).length, 3), 'fore': round((Vector(_w) - Vector(_e)).length, 3), 'radius': round(_rad, 3)}))
+    # bring both arms ~9 degrees toward the body so the hands rest inside the bed rails.
+    # Soft deformation: arm vertices turn fully, nearby torso/sleeve vertices partly, so nothing tears.
+    from mathutils import Matrix
+    TURN = 0.16
+    def smooth(a, b, x):
+        t = max(0.0, min(1.0, (x - a) / (b - a))); return t * t * (3 - 2 * t)
+    new_dir = {}
+    for sgn, n_ in ((1, 'L'), (-1, 'R')):
+        Sh = Vector(bones[f'upper_arm.{n_}'][0]); Tt = Vector(bones[f'hand.{n_}'][1])
+        R3 = Matrix.Rotation(-sgn * TURN, 3, 'Z')  # three coords: about the front axis, toward the body
+        for i, v in enumerate(me.vertices):
+            p = verts3[i]
+            if p.x * sgn <= 0.02: continue
+            Wh = Vector(bones[f'hand.{n_}'][0]); Tx = Tt + (Tt - Wh).normalized() * 0.08
+            if is_arm[i] or (p.x * sgn > 0.17 and seg_dist(p, Wh, Tx) < 0.1):
+                w = 1.0
+            else:
+                d = seg_dist(p, Sh, Tt)
+                w = (1.0 - smooth(0.05, 0.13, d)) * smooth(0.85 * H * 0.6, 0.62 * H, p.y)
+                w *= smooth(0.04, 0.12, abs(p.x))
+            if w <= 0: continue
+            q = Sh + (Matrix.Rotation(-sgn * TURN * w, 3, 'Z') @ (p - Sh))
+            v.co = Vector((q.x, -q.z, q.y))
+        d3 = (Vector(bones[f'forearm.{n_}'][1]) - Sh).normalized()
+        new_dir[n_] = R3 @ d3
+    me.update()
     for g in list(body.vertex_groups): body.vertex_groups.remove(g)
+    # measure the turned left arm: how far the hand reaches along the arm direction
+    S_ = Vector(bones['upper_arm.L'][0]); dL = new_dir['L'].normalized()
+    pts = [Vector((v.co.x, v.co.z, -v.co.y)) for v in me.vertices]
+    reach = max(((p - S_).dot(dL)) for p in pts if p.x > 0.12 and (p - (S_ + dL * (p - S_).dot(dL))).length < 0.08)
+    wrist_d = reach - 0.12
+    _e = tuple(S_ + dL * wrist_d * 0.55); _w = tuple(S_ + dL * wrist_d)
+    print('reach', round(reach, 3))
+    print('ARMJSON3', _json.dumps({'shoulder': [round(c, 3) for c in _h], 'dir': [round(c, 4) for c in new_dir['L']],
+          'upper': round((Vector(_e) - _S).length, 3), 'fore': round((Vector(_w) - Vector(_e)).length, 3), 'radius': round(_rad, 3)}))
     BA.export(NAME)
 else:
     BA.rig_and_animate(body)

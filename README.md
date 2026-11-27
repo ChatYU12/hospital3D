@@ -43,7 +43,7 @@ npx serve .        # 或 python3 -m http.server
 | 模型 | 文件 | 说明 |
 | --- | --- | --- |
 | 女护士 | `nurse-female.glb` | 混元3D 生成，Blender 绑骨骼，带 idle / walk / work / wash / reach 五段动画 |
-| 老年男性病人 | `patient-elderly-male.glb` | 混元3D 生成，保留模型自身的手臂姿势；左臂的位置和方向写在 manifest 的 `arm` 里，止血带、留置针、腕带和点击区域都按它放置 |
+| 老年男性病人 | `patient-elderly-male.glb` | 混元3D 生成，双臂向身体柔和收拢约 9°（手落在床栏内、袖子不撕裂）；左臂的位置和方向写在 manifest 的 `arm` 里，止血带、留置针、腕带和点击区域都按它放置 |
 | 电动病床 | `hospital-bed.glb` | 两张床共用 |
 | 床头柜 | `bedside-cabinet.glb` | |
 | 治疗车 | `treatment-cart.glb` | |
