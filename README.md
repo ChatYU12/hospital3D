@@ -63,4 +63,4 @@ npx serve .        # 或 python3 -m http.server
 
 ## 发布
 
-仓库开启 GitHub Pages（Settings → Pages → Deploy from a branch → `main` / root）后，访问上面的预览地址即可。
+GitHub Pages 目前从 `gh-pages` 分支发布。更新 `main` 后，执行 `git push origin main:gh-pages` 同步一下，预览地址就会更新。也可以在 Settings → Pages 里把发布分支改成 `main`，之后只推 `main` 就行。
