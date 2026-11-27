@@ -158,39 +158,11 @@ _rad = sorted(_ds)[len(_ds) // 2] if _ds else 0.045
 print('ARMJSON', _json.dumps({'shoulder': [round(c, 3) for c in _h], 'upper': round((Vector(_e) - _S).length, 3),
       'fore': round((Vector(_w) - Vector(_e)).length, 3), 'radius': round(_rad, 3)}))
 if MODE == 'pose':
-    # bake the lying-patient arm pose: left arm out toward the nurse, right arm by the side
-    from mathutils import Matrix
-    arm_data = bpy.data.armatures.new('rig'); rig = bpy.data.objects.new('rig', arm_data)
-    bpy.context.collection.objects.link(rig); bpy.context.view_layer.objects.active = rig
-    bpy.ops.object.mode_set(mode='EDIT'); eb = {}
-    for n_, (h_, t_, par) in bones.items():
-        e = arm_data.edit_bones.new(n_); e.head = P(*h_); e.tail = P(*t_)
-        if par: e.parent = eb[par]
-        eb[n_] = e
-    bpy.ops.object.mode_set(mode='OBJECT')
-    mod = body.modifiers.new('arm', 'ARMATURE'); mod.object = rig
-    targets = {'L': Matrix.Rotation(0.14, 3, 'X') @ Matrix.Rotation(0.4, 3, 'Z') @ V(0, -1, 0),
-               'R': Matrix.Rotation(-0.12, 3, 'Z') @ V(0, -1, 0)}
-    for n_, tgt in targets.items():
-        pb = rig.pose.bones[f'upper_arm.{n_}']
-        h_, t_, _ = bones[f'upper_arm.{n_}']
-        cur = (P(*bones[f'hand.{n_}'][1]) - P(*h_)).normalized()
-        want = P(*tgt).normalized()
-        q = cur.rotation_difference(want)
-        head = P(*h_)
-        M = Matrix.Translation(head) @ q.to_matrix().to_4x4() @ Matrix.Translation(-head)
-        pb.matrix = M @ pb.bone.matrix_local
-        bpy.context.view_layer.update()
-    bpy.context.view_layer.objects.active = body
-    bpy.ops.object.modifier_apply(modifier='arm')
-    bpy.data.objects.remove(rig)
+    # keep the model's own arm pose (re-posing tears the sleeves); describe the left arm for the IV props
+    _dir = (Vector(_w) - _S).normalized()
+    print('ARMJSON3', _json.dumps({'shoulder': [round(c, 3) for c in _h], 'dir': [round(c, 4) for c in _dir],
+          'upper': round((Vector(_e) - _S).length, 3), 'fore': round((Vector(_w) - Vector(_e)).length, 3), 'radius': round(_rad, 3)}))
     for g in list(body.vertex_groups): body.vertex_groups.remove(g)
-    S_ = Vector(bones['upper_arm.L'][0]); dir_ = Vector(targets['L']).normalized()
-    proj = [((T3(v.co) - S_).dot(dir_), T3(v.co)) for v in body.data.vertices if T3(v.co).x > 0.12]
-    proj = [(d_, p_) for d_, p_ in proj if (p_ - (S_ + dir_ * d_)).length < 0.08]
-    L_end = max(d_ for d_, _ in proj)
-    wrist_d = L_end - 0.17
-    print('ARMJSON2', _json.dumps({'shoulder': [round(c, 3) for c in S_], 'upper': round(wrist_d * 0.52, 3), 'fore': round(wrist_d * 0.48, 3), 'radius': _rad, 'L_end': round(L_end, 3)}))
     BA.export(NAME)
 else:
     BA.rig_and_animate(body)

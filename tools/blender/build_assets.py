@@ -630,7 +630,7 @@ def rig_and_animate(body):
         rest = (rig.matrix_world @ bone.tail).copy()
         return 1 if (tail.y - rest.y) < 0 else -1  # blender -Y is forward
     F = {n: forward_sign(n) for n in ('thigh.L', 'thigh.R', 'shin.L', 'shin.R', 'upper_arm.L', 'upper_arm.R',
-                                      'forearm.L', 'forearm.R', 'spine', 'head', 'hips')}
+                                      'forearm.L', 'forearm.R', 'spine', 'chest', 'head', 'hips')}
 
     def side_sign(name):  # rotation about local Z that moves the arm outward (away from body)
         bone = pb[name]; bone.rotation_euler = (0, 0, 0.3); bpy.context.view_layer.update()
@@ -699,14 +699,15 @@ def rig_and_animate(body):
         'forearm.L': [(1, (0.9, 0, 0)), (25, (0.7, 0, 0)), (49, (0.9, 0, 0))],
         'forearm.R': [(1, (0.8, 0, 0)), (25, (1.0, 0, 0)), (49, (0.8, 0, 0))],
     })
-    # wash: hands rub together in front
+    # wash: lean over the basin, hands together under the tap, rubbing
     action('wash', fps, {
-        'spine': [(1, (0.12, 0, 0)), (25, (0.12, 0, 0))],
-        'head': [(1, (0.35, 0, 0)), (25, (0.35, 0, 0))],
-        'upper_arm.L': [(1, (0.8, -0.15, 0)), (7, (0.85, -0.22, 0)), (13, (0.8, -0.15, 0)), (19, (0.85, -0.22, 0)), (25, (0.8, -0.15, 0))],
-        'upper_arm.R': [(1, (0.85, -0.22, 0)), (7, (0.8, -0.15, 0)), (13, (0.85, -0.22, 0)), (19, (0.8, -0.15, 0)), (25, (0.85, -0.22, 0))],
-        'forearm.L': [(1, (1.2, -0.2, 0)), (13, (1.1, -0.3, 0)), (25, (1.2, -0.2, 0))],
-        'forearm.R': [(1, (1.1, -0.3, 0)), (13, (1.2, -0.2, 0)), (25, (1.1, -0.3, 0))],
+        'spine': [(1, (0.24, 0, 0)), (25, (0.24, 0, 0))],
+        'chest': [(1, (0.08, 0, 0)), (25, (0.08, 0, 0))],
+        'head': [(1, (0.3, 0, 0)), (25, (0.3, 0, 0))],
+        'upper_arm.L': [(1, (0.42, -0.1, 0)), (7, (0.48, -0.16, 0)), (13, (0.42, -0.1, 0)), (19, (0.48, -0.16, 0)), (25, (0.42, -0.1, 0))],
+        'upper_arm.R': [(1, (0.48, -0.16, 0)), (7, (0.42, -0.1, 0)), (13, (0.48, -0.16, 0)), (19, (0.42, -0.1, 0)), (25, (0.48, -0.16, 0))],
+        'forearm.L': [(1, (1.0, -0.25, 0)), (7, (0.95, -0.35, 0)), (13, (1.0, -0.25, 0)), (19, (0.95, -0.35, 0)), (25, (1.0, -0.25, 0))],
+        'forearm.R': [(1, (0.95, -0.35, 0)), (7, (1.0, -0.25, 0)), (13, (0.95, -0.35, 0)), (19, (1.0, -0.25, 0)), (25, (0.95, -0.35, 0))],
     })
     # reach: right... (the pole is to her right when she faces it) — raise both, mostly R
     action('reach', fps * 2, {

@@ -309,6 +309,10 @@ function makeTube() {
   ivTube = new THREE.Mesh(new THREE.TubeGeometry(curve, 48, 0.004, 6), std({ color: '#ffffff', transparent: true, opacity: 0.7 })); scene.add(ivTube);
 }
 
+// running tap water, shown while the nurse washes
+const water = new THREE.Mesh(new THREE.CylinderGeometry(0.007, 0.012, 0.17, 10, 1, true), new THREE.MeshStandardMaterial({ color: '#d8efff', transparent: true, opacity: 0.55, roughness: 0.05 }));
+water.position.set(2.79, 0.94, -0.05); water.visible = false; scene.add(water);
+
 /* ---------- interactables & hotspots ---------- */
 const hitTargets = { sink, wristband: wrist, cart, bag: iv, arm: pArm, waste };
 for (const [k, o] of Object.entries(hitTargets)) o.traverse((n) => { if (!n.userData.hit) n.userData.hit = k; });
@@ -329,7 +333,7 @@ function worldOf(o, dy = 0) { scene.updateMatrixWorld(true); const v = new THREE
 /* ---------- procedure (示例流程) ---------- */
 const BED_SIDE = { p: [1.98, -1.05], face: -Math.PI / 2 };
 const STEPS = [
-  { id: 'sink', title: '手卫生', ask: '点击洗手池，执行七步洗手法', tip: '揉搓双手不少于 15 秒，覆盖手心、手背、指缝、指背、拇指、指尖和手腕。', stand: { p: [2.42, -0.05], face: Math.PI / 2 }, anim: 'wash', dur: 2.6, hs: () => worldOf(sink).add(new THREE.Vector3(-0.2, 1.0, 0)), cam: [[1.2, 1.7, 1.2], [2.6, 1.0, -0.05]] },
+  { id: 'sink', title: '手卫生', ask: '点击洗手池，执行七步洗手法', tip: '揉搓双手不少于 15 秒，覆盖手心、手背、指缝、指背、拇指、指尖和手腕。', stand: { p: [2.47, -0.05], face: Math.PI / 2 }, anim: 'wash', dur: 2.6, hs: () => worldOf(sink).add(new THREE.Vector3(-0.2, 1.0, 0)), cam: [[1.2, 1.7, 1.2], [2.6, 1.0, -0.05]] },
   { id: 'wristband', title: '核对患者身份', ask: '点击患者手腕上的腕带进行核对', tip: '至少使用两种身份识别方式（如姓名 + 住院号），并与医嘱、输液卡逐项核对。', stand: BED_SIDE, anim: 'work', dur: 1.6, hs: () => worldOf(wrist, 0.08), cam: [[1.45, 1.6, 0.2], [1.58, 0.7, -1.3]] },
   { id: 'cart', title: '准备用物', ask: '点击治疗车，检查药液与用物', tip: '检查药液名称、浓度、剂量和有效期，对光检查有无浑浊、沉淀或絮状物；检查输液器和留置针包装是否完好。', stand: { p: [1.9, 0.95], face: Math.PI / 2 }, anim: 'work', dur: 1.8, hs: () => worldOf(cart, 1.15), cam: [[1.0, 1.7, 2.3], [2.4, 0.9, 0.9]] },
   { id: 'bag', title: '挂瓶排气', ask: '点击输液架，挂上输液袋并排气', tip: '将输液袋挂于输液架上，倒置茂菲氏滴管，使液面达到滴管的 1/2～2/3，再排尽输液管内空气。', stand: { p: [2.0, -1.62], face: -Math.PI * 0.8 }, anim: 'reach', dur: 1.6, hs: () => worldOf(iv).add(new THREE.Vector3(0.1, 1.8, 0)), cam: [[1.1, 1.55, -0.1], [1.8, 1.4, -1.8]], after: () => { bag.visible = true; } },
@@ -387,7 +391,7 @@ function onPick(id) {
       nurseAnim = 'idle'; rig.play('idle'); s.after && s.after();
       toast(`✓ ${s.title}完成`, 'good');
       step++; busy = false;
-      if (step >= STEPS.length) finish(); else { renderSteps(); placeHotspot(); }
+      if (step >= STEPS.length) finish(); else { renderSteps(); placeHotspot(); if (guided) flyTo(...STEPS[step].cam, 1.4); }
     } };
   });
 }
@@ -420,8 +424,10 @@ canvas.addEventListener('pointerup', (e) => {
   if (!down || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 8) return;
   const r = canvas.getBoundingClientRect(); ndc.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
   ray.setFromCamera(ndc, camera);
-  const hit = ray.intersectObjects(pickables, true).find((h) => h.object.userData.hit);
-  if (hit) onPick(hit.object.userData.hit);
+  const ids = ray.intersectObjects(pickables, true).map((h) => h.object.userData.hit).filter(Boolean);
+  if (!ids.length) return;
+  const want = !done && STEPS[step] && STEPS[step].id;
+  onPick(ids.includes(want) ? want : ids[0]);
 });
 canvas.addEventListener('pointermove', (e) => {
   if (isMobile) return; const r = canvas.getBoundingClientRect(); ndc.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
@@ -460,6 +466,7 @@ function loop() {
     if (action.type === 'turn') { let d = action.to - action.from; d = Math.atan2(Math.sin(d), Math.cos(d)); nurse.rotation.y = action.from + d * ease(action.k); }
     if (action.k >= 1) { const cb = action.cb; action = null; cb && cb(); } }
   nurseBlob.position.set(nurse.position.x, 0.005, nurse.position.z);
+  water.visible = nurseAnim === 'wash'; if (water.visible) water.scale.x = water.scale.z = 1 + Math.sin(time * 40) * 0.08;
   animateHuman(nurse, nurseAnim, time, moving); if (rig.mixer) rig.mixer.update(dt);
   patient.userData.torso.scale.z = 0.72 + Math.sin(time * 1.6) * 0.012;
   if (hotspot.visible) { const s = 0.16 + Math.sin(time * 4) * 0.025; hotspot.scale.set(s, s, s); }
@@ -474,9 +481,13 @@ function loop() {
 function fitPatientArm(a) {
   const hipsY = patient.userData.hips.position.y;
   pArm.position.set(a.shoulder[0], a.shoulder[1] - hipsY, a.shoulder[2]);
+  if (a.dir) { pArm.rotation.set(0, 0, 0); pArm.quaternion.setFromUnitVectors(new THREE.Vector3(0, -1, 0), new THREE.Vector3(...a.dir).normalize()); }
+  const reach = a.upper + a.fore + 0.17; // shoulder to fingertips: make the whole arm clickable
+  armProxy.scale.set(1.15, reach / 0.42, 1.15); armProxy.position.y = -reach / 2;
+  wristProxy.position.y = -a.fore * 0.9;
   forearm.position.y = -a.upper;
   tourniquet.position.y = -a.upper * 0.72;
-  wrist.position.y = -a.fore * 0.9; wristProxy.position.y = wrist.position.y;
+  wrist.position.y = -a.fore * 0.9;
   iodine.position.y = -a.fore * 0.3; cannula.position.y = -a.fore * 0.35; tubeAnchor.position.y = -a.fore * 0.3;
   const r = a.radius || 0.045;
   tourniquet.scale.setScalar(r / 0.05); wrist.scale.setScalar(r / 0.046);
@@ -494,5 +505,5 @@ loadModels({ renderer, slots, onDone: (n) => { if (n) toast(`已载入 ${n} 个 
 renderSteps(); placeHotspot(); loop();
 if (isMobile) document.body.classList.add('mini');
 // test hook used by automated screenshots
-window.__ward = { nurse, show: () => { bag.visible = tourniquet.visible = iodine.visible = cannula.visible = true; makeTube(); }, pick: (id) => onPick(id), fly: flyTo, get step() { return step; }, get busy() { return busy; } };
+window.__ward = { nurse, screenOf: (name) => { const o = { wrist: wristProxy, arm: armProxy }[name]; const v = o.getWorldPosition(new THREE.Vector3()).project(camera); const r = canvas.getBoundingClientRect(); return [(v.x + 1) / 2 * r.width + r.left, (1 - v.y) / 2 * r.height + r.top]; }, show: () => { bag.visible = tourniquet.visible = iodine.visible = cannula.visible = true; makeTube(); }, pick: (id) => onPick(id), fly: flyTo, get step() { return step; }, get busy() { return busy; } };
 $('loading').remove();
