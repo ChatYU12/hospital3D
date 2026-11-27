@@ -36,19 +36,40 @@ npx serve .        # 或 python3 -m http.server
 
 浏览器打开终端提示的地址即可。直接双击 index.html 打不开，因为 ES Module 和 fetch 需要通过 http 访问。
 
-## 换成真实 3D 模型
+## 3D 模型
 
-现在的人物和设备是代码拼出来的占位模型。用混元3D、Tripo 或 Rodin 把资产图生成 GLB 后，按下面步骤替换：
+场景里的人物和设备都是 GLB 模型，放在 `models/` 目录，由 `models/manifest.json` 控制加载：
+
+| 模型 | 文件 | 说明 |
+| --- | --- | --- |
+| 女护士 | `nurse-female.glb` | 已绑骨骼，带 idle / walk / work / wash / reach 五段动画 |
+| 老年男性病人 | `patient-elderly-male.glb` | 按卧床输液姿势建模，左臂外展 |
+| 电动病床 | `hospital-bed.glb` | 两张床共用 |
+| 床头柜 | `bedside-cabinet.glb` | |
+| 治疗车 | `treatment-cart.glb` | |
+| 输液架 | `iv-pole.glb` | 输液袋由场景按步骤显示 |
+| 洗手池 | `hand-wash-sink.glb` | 壁挂式，含洗手液、擦手纸盒 |
+| 医疗废物桶 | `medical-waste-bin.glb` | 含锐器盒 |
+
+这些模型由 `tools/blender/build_assets.py` 用 Blender 脚本生成，坐标和原点与场景一致，所以 manifest 里是 `"fit": false`（原样放置）。需要重新生成时：
+
+```bash
+pip install bpy   # Blender 的 Python 模块
+python3 tools/blender/build_assets.py -- models tools/blender          # 全部
+python3 tools/blender/build_assets.py -- models tools/blender nurse    # 只生成护士
+```
+
+### 换成 Tripo / 混元3D 生成的模型
+
+用 Tripo 或混元3D 导出 GLB 后，按下面步骤替换：
 
 1. 压缩模型（推荐，手机加载会快很多）：
    ```bash
-   npx @gltf-transform/cli optimize input.glb models/hospital-bed.glb --compress meshopt --texture-compress webp --texture-size 1024
+   npx @gltf-transform/cli optimize input.glb models/nurse-female.glb --compress meshopt --texture-compress webp --texture-size 1024
    ```
-2. 把 GLB 放进 `models/` 目录。
-3. 打开 `models/manifest.json`，找到对应条目，确认 `file` 是这个文件名，再把 `enabled` 改成 `true`。
-4. 刷新页面。模型会自动缩放到真实尺寸，放在占位模型的位置上，点击区域和教学流程都不用改。
+2. 放进 `models/`，在 `manifest.json` 对应条目里删掉 `"fit": false`，再按需要填 `size`、`axis`、`rotation`。
 
-`manifest.json` 里各字段的作用：
+外部生成的模型会按 `size` 自动缩放并对齐到原来的位置：
 
 | 字段 | 作用 |
 | --- | --- |
@@ -56,10 +77,9 @@ npx serve .        # 或 python3 -m http.server
 | `rotation` | 朝向修正，单位是角度，顺序是 `[x, y, z]`。模型方向反了，就把 y 改成 180 |
 | `offset` | 位置微调，单位是米，顺序是 `[x, y, z]` |
 
-可以替换的模型：女护士、老年男性病人、病床（两张床共用）、床头柜、输液架、治疗车、洗手池、医疗废物桶。
-
-- **人物要动起来**：女护士模型需要先绑骨骼（AccuRig 或 Mixamo），并带上 `idle`、`walk` 动画；如果有 `work`、`wash`、`reach` 动画也会用上。这些动画会按名称自动匹配播放。没有绑骨骼的静态模型也能用，只是护士移动时没有走路动作。
-- **病人**：按站立的 A 字姿势导出就行，场景会自动把它放平躺在床上。
+注意：
+- 护士要能走路，需要先绑骨骼（AccuRig 或 Mixamo），并带上 `idle`、`walk` 动画，场景会按名称自动匹配。
+- 病人按站立 A 字姿势导出即可，场景会自动放平。
 
 ## 发布
 

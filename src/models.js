@@ -29,9 +29,16 @@ function hidePlaceholder(group, keep = []) {
 }
 
 // Rotate, scale to `size` metres along `axis`, then put the bottom at y=0 and centre x/z on the origin.
+// With fit:false the model is used at its own scale and origin (for models authored in scene units).
 function fit(obj, e) {
   const r = e.rotation || [0, 0, 0];
   obj.rotation.set(r[0] * DEG, r[1] * DEG, r[2] * DEG);
+  if (e.fit === false) { // authored in scene units with the placeholder's origin: place as-is
+    const o = e.offset || [0, 0, 0];
+    obj.position.set(o[0], o[1], o[2]);
+    obj.traverse((m) => { if (m.isMesh) { m.castShadow = m.receiveShadow = true; } });
+    return;
+  }
   obj.updateMatrixWorld(true);
   let box = new THREE.Box3().setFromObject(obj);
   const size = box.getSize(new THREE.Vector3());

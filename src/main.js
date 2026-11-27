@@ -288,7 +288,7 @@ patient.userData.arms[0].rotation.z = -0.12;
 const forearm = pArm.userData.el;
 const wrist = new THREE.Mesh(new THREE.TorusGeometry(0.046, 0.009, 8, 20), M.white); wrist.rotation.x = Math.PI / 2; wrist.position.y = -0.22; forearm.add(wrist);
 // blanket over legs
-const blanket = [at(rb(0.76, 0.1, 0.92, M.sheet, 0.045), -0.06, MT + 0.09, 0.5), at(rb(0.78, 0.11, 0.12, std({ color: '#dfe9f3', roughness: 0.85 }), 0.045), -0.06, MT + 0.1, 0.06)];
+const blanket = [at(rb(0.8, 0.16, 0.95, M.sheet, 0.06), -0.04, MT + 0.13, 0.5), at(rb(0.82, 0.17, 0.12, std({ color: '#dfe9f3', roughness: 0.85 }), 0.06), -0.04, MT + 0.135, 0.04)];
 bedR.add(...blanket);
 // nurse-side rail lowered for the procedure
 bedR.children.filter((c) => Math.abs(c.position.x - 0.47) < 0.001 && Math.abs(c.position.y - 0.72) < 0.001).forEach((c) => (c.position.y = 0.48));
@@ -482,5 +482,5 @@ loadModels({ renderer, slots, onDone: (n) => { if (n) toast(`已载入 ${n} 个 
 renderSteps(); placeHotspot(); loop();
 if (isMobile) document.body.classList.add('mini');
 // test hook used by automated screenshots
-window.__ward = { show: () => { bag.visible = tourniquet.visible = iodine.visible = cannula.visible = true; makeTube(); }, pick: (id) => onPick(id), fly: flyTo, get step() { return step; }, get busy() { return busy; } };
+window.__ward = { nurse, show: () => { bag.visible = tourniquet.visible = iodine.visible = cannula.visible = true; makeTube(); }, pick: (id) => onPick(id), fly: flyTo, get step() { return step; }, get busy() { return busy; } };
 $('loading').remove();
