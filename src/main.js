@@ -288,7 +288,7 @@ patient.userData.arms[0].rotation.z = -0.12;
 const forearm = pArm.userData.el;
 const wrist = new THREE.Mesh(new THREE.TorusGeometry(0.046, 0.009, 8, 20), M.white); wrist.rotation.x = Math.PI / 2; wrist.position.y = -0.22; forearm.add(wrist);
 // blanket over legs
-const blanket = [at(rb(0.8, 0.16, 0.95, M.sheet, 0.06), -0.04, MT + 0.13, 0.5), at(rb(0.82, 0.17, 0.12, std({ color: '#dfe9f3', roughness: 0.85 }), 0.06), -0.04, MT + 0.135, 0.04)];
+const blanket = [at(rb(0.8, 0.16, 0.76, M.sheet, 0.06), -0.04, MT + 0.13, 0.59), at(rb(0.82, 0.17, 0.12, std({ color: '#dfe9f3', roughness: 0.85 }), 0.06), -0.04, MT + 0.135, 0.22)];
 bedR.add(...blanket);
 // nurse-side rail lowered for the procedure
 bedR.children.filter((c) => Math.abs(c.position.x - 0.47) < 0.001 && Math.abs(c.position.y - 0.72) < 0.001).forEach((c) => (c.position.y = 0.48));
@@ -470,13 +470,25 @@ function loop() {
   renderer.render(scene, camera);
   requestAnimationFrame(loop);
 }
+// Re-seat the IV props on a loaded patient model's left arm (values come from models/manifest.json).
+function fitPatientArm(a) {
+  const hipsY = patient.userData.hips.position.y;
+  pArm.position.set(a.shoulder[0], a.shoulder[1] - hipsY, a.shoulder[2]);
+  forearm.position.y = -a.upper;
+  tourniquet.position.y = -a.upper * 0.72;
+  wrist.position.y = -a.fore * 0.9; wristProxy.position.y = wrist.position.y;
+  iodine.position.y = -a.fore * 0.3; cannula.position.y = -a.fore * 0.35; tubeAnchor.position.y = -a.fore * 0.3;
+  const r = a.radius || 0.045;
+  tourniquet.scale.setScalar(r / 0.05); wrist.scale.setScalar(r / 0.046);
+  iodine.scale.set(r / 0.047, 1, r / 0.047); cannula.position.z = r * 0.9;
+}
 const slots = {
   bed: [{ group: bedL }, { group: bedR, keep: blanket }],
   cabinet: [{ group: cabL }, { group: cabR }],
   ivPole: [{ group: ivL }, { group: iv, keep: [bag, bagProxy] }],
   cart: [{ group: cart }], sink: [{ group: sink }], waste: [{ group: waste }],
   nurse: [{ group: nurse, rig }],
-  patient: [{ group: patient, keep: [tourniquet, iodine, cannula, wrist] }],
+  patient: [{ group: patient, keep: [tourniquet, iodine, cannula, wrist], onLoad: (e) => e.arm && fitPatientArm(e.arm) }],
 };
 loadModels({ renderer, slots, onDone: (n) => { if (n) toast(`已载入 ${n} 个 GLB 模型`, 'good'); } });
 renderSteps(); placeHotspot(); loop();

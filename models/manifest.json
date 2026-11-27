@@ -13,7 +13,7 @@
         0
       ],
       "fit": false,
-      "source": "Blender（tools/blender/build_assets.py 生成）"
+      "source": "混元3D 生成（单图），Blender 绑骨骼+动画（tools/blender/rig_hunyuan_character.py）"
     },
     {
       "slot": "patient",
@@ -27,7 +27,17 @@
         0
       ],
       "fit": false,
-      "source": "Blender（tools/blender/build_assets.py 生成）"
+      "source": "混元3D 生成（单图），Blender 摆成卧床输液姿势",
+      "arm": {
+        "shoulder": [
+          0.178,
+          1.385,
+          0.0
+        ],
+        "upper": 0.176,
+        "fore": 0.162,
+        "radius": 0.045
+      }
     },
     {
       "slot": "bed",

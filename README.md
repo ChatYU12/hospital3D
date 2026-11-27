@@ -42,8 +42,8 @@ npx serve .        # 或 python3 -m http.server
 
 | 模型 | 文件 | 说明 |
 | --- | --- | --- |
-| 女护士 | `nurse-female.glb` | 已绑骨骼，带 idle / walk / work / wash / reach 五段动画 |
-| 老年男性病人 | `patient-elderly-male.glb` | 按卧床输液姿势建模，左臂外展 |
+| 女护士 | `nurse-female.glb` | 混元3D 生成，Blender 绑骨骼，带 idle / walk / work / wash / reach 五段动画 |
+| 老年男性病人 | `patient-elderly-male.glb` | 混元3D 生成，Blender 摆成卧床姿势（左臂外展），输液道具位置写在 manifest 的 `arm` 里 |
 | 电动病床 | `hospital-bed.glb` | 两张床共用 |
 | 床头柜 | `bedside-cabinet.glb` | |
 | 治疗车 | `treatment-cart.glb` | |
@@ -51,7 +51,16 @@ npx serve .        # 或 python3 -m http.server
 | 洗手池 | `hand-wash-sink.glb` | 壁挂式，含洗手液、擦手纸盒 |
 | 医疗废物桶 | `medical-waste-bin.glb` | 含锐器盒 |
 
-这些模型由 `tools/blender/build_assets.py` 用 Blender 脚本生成，坐标和原点与场景一致，所以 manifest 里是 `"fit": false`（原样放置）。需要重新生成时：
+两个人物由混元3D（3d.hunyuan.tencent.com，高模生成 V3.6，5 万面）按 `assets/reference/views/` 里的参考图生成，再用 `tools/blender/rig_hunyuan_character.py` 统一尺寸、绑骨骼、加动画。设备由 `tools/blender/build_assets.py` 用 Blender 脚本生成。所有模型的坐标和原点都与场景一致，所以 manifest 里是 `"fit": false`（原样放置）。
+
+重新处理混元3D 人物：
+
+```bash
+python3 tools/blender/rig_hunyuan_character.py -- 原始.glb models 1.66 rig nurse-female.glb
+python3 tools/blender/rig_hunyuan_character.py -- 原始.glb models 1.70 pose patient-elderly-male.glb
+```
+
+重新生成 Blender 设备：
 
 ```bash
 pip install bpy   # Blender 的 Python 模块

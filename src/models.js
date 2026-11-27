@@ -100,6 +100,7 @@ export async function loadModels({ renderer, slots, onDone }) {
         hidePlaceholder(t.group, t.keep);
         t.group.add(root);
         setupRig(t, root, gltf.animations);
+        if (t.onLoad) t.onLoad(e, root);
       });
       loaded++;
     } catch (err) {

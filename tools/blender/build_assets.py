@@ -584,6 +584,9 @@ def weight_parts():
             for w, n in ws: groups[n].add([v.index], w / tot, 'REPLACE')
 
 
+ARM_OFFSET = 0.0  # extra adduction for imported A-pose characters
+
+
 def seg_dist(p, a, b):
     ab = b - a; t = max(0.0, min(1.0, (p - a).dot(ab) / max(ab.length_squared, 1e-9)))
     return (p - (a + ab * t)).length
@@ -650,6 +653,7 @@ def rig_and_animate(body):
             b = pb[bone]
             for f, val in ks:
                 fwd, side, twist = val
+                if bone.startswith('upper_arm'): side += ARM_OFFSET
                 b.rotation_euler = (fwd * F.get(bone, 1), twist, side * Sd.get(bone, 1))
                 b.keyframe_insert('rotation_euler', frame=f)
         for f, dy in keys.get('hips_loc', []):
@@ -699,8 +703,8 @@ def rig_and_animate(body):
     action('wash', fps, {
         'spine': [(1, (0.12, 0, 0)), (25, (0.12, 0, 0))],
         'head': [(1, (0.35, 0, 0)), (25, (0.35, 0, 0))],
-        'upper_arm.L': [(1, (0.55, -0.3, 0)), (7, (0.6, -0.4, 0)), (13, (0.55, -0.3, 0)), (19, (0.6, -0.4, 0)), (25, (0.55, -0.3, 0))],
-        'upper_arm.R': [(1, (0.6, -0.4, 0)), (7, (0.55, -0.3, 0)), (13, (0.6, -0.4, 0)), (19, (0.55, -0.3, 0)), (25, (0.6, -0.4, 0))],
+        'upper_arm.L': [(1, (0.8, -0.15, 0)), (7, (0.85, -0.22, 0)), (13, (0.8, -0.15, 0)), (19, (0.85, -0.22, 0)), (25, (0.8, -0.15, 0))],
+        'upper_arm.R': [(1, (0.85, -0.22, 0)), (7, (0.8, -0.15, 0)), (13, (0.85, -0.22, 0)), (19, (0.8, -0.15, 0)), (25, (0.85, -0.22, 0))],
         'forearm.L': [(1, (1.2, -0.2, 0)), (13, (1.1, -0.3, 0)), (25, (1.2, -0.2, 0))],
         'forearm.R': [(1, (1.1, -0.3, 0)), (13, (1.2, -0.2, 0)), (25, (1.1, -0.3, 0))],
     })
