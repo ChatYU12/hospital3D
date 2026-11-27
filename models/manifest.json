@@ -1,0 +1,111 @@
+{
+  "_说明": "把 GLB 放进 models/ 目录，填好 file 并把 enabled 改成 true 即可替换占位模型。size 是真实尺寸（米），axis 指按哪个方向量：y=高度，z=长度，max=水平最长边。rotation 是角度 [x,y,z]，用来把模型转到正确朝向；offset 是微调位置 [x,y,z]（米）。",
+  "models": [
+    {
+      "slot": "nurse",
+      "file": "nurse-female.glb",
+      "enabled": false,
+      "axis": "y",
+      "size": 1.62,
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "note": "女护士；带 idle/walk 等动画的绑骨模型会自动播放动画"
+    },
+    {
+      "slot": "patient",
+      "file": "patient-elderly-male.glb",
+      "enabled": false,
+      "axis": "y",
+      "size": 1.68,
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "note": "老年男性病人；按站姿 A-pose 导出即可，场景里会自动躺平"
+    },
+    {
+      "slot": "bed",
+      "file": "hospital-bed.glb",
+      "enabled": false,
+      "axis": "z",
+      "size": 2.05,
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "note": "电动病床；床头朝 -z（墙的方向），不对就把 rotation 的 y 改成 180"
+    },
+    {
+      "slot": "cabinet",
+      "file": "bedside-cabinet.glb",
+      "enabled": false,
+      "axis": "y",
+      "size": 0.84,
+      "rotation": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "slot": "ivPole",
+      "file": "iv-pole.glb",
+      "enabled": false,
+      "axis": "y",
+      "size": 2.0,
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "note": "只要输液架，输液袋由场景按步骤显示"
+    },
+    {
+      "slot": "cart",
+      "file": "treatment-cart.glb",
+      "enabled": false,
+      "axis": "y",
+      "size": 0.95,
+      "rotation": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "slot": "sink",
+      "file": "hand-wash-sink.glb",
+      "enabled": false,
+      "axis": "y",
+      "size": 1.0,
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "offset": [
+        0,
+        0.45,
+        0.15
+      ],
+      "note": "壁挂式，offset 的 y 控制离地高度"
+    },
+    {
+      "slot": "waste",
+      "file": "medical-waste-bin.glb",
+      "enabled": false,
+      "axis": "y",
+      "size": 0.62,
+      "rotation": [
+        0,
+        0,
+        0
+      ]
+    }
+  ]
+}
